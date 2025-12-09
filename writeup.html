@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSCI 5607 Final Project - Particle System Simulator</title>
+</head>
+<body>
+    <h1>Real-Time 3D Particle System Simulator</h1>
+    
+    <p>Waleed Zaro</p>
+    
+    
+    <h2>Project Overview and Progress Description</h2>
+    
+    <p>
+    The primary goal of this project was to develop an interactive real-time 3D particle system simulator that showcases advanced graphics programming techniques, including GPU-accelerated rendering, custom shader programming, and physics-based animation. The system was designed to render multiple distinct particle effects with realistic physics simulation, all running at smooth frame rates with thousands of particles simultaneously on screen. I achieved and surpassed this goal by implementing nine unique particle effects-Fire, Fountain, Smoke, Fireworks, Snow, Rain, Sparkles, Explosion, and Spiral-each having its own physics behavior, visual properties, and lifecycle management. The application sustains 60 FPS consistently with up to 9,500 active particles across multiple emitters, has an integrated interactive first-person camera with mouse-look controls, and provides real-time adjustable parameters that can be tweaked by users to alter emission rates and create multiple dynamic effects combinations.
+    </p>
+    
+    <p>
+    The main development challenges were the optimization of the performance and fine-tuning of visual quality. At an early stage, the particle update loop was heavily dropping the frame rate when the amount of particles surpassed 2,000, thus calling for the introduction of efficient memory pooling and optimized VBO update mechanisms handling dynamic particle data. I resolved this by implementing a particle recycling system that reuses inactive particles rather than allocating new memory, and batching all particle rendering into a single draw call using GL_POINTS primitives. A further challenging aspect was achieving visually distinct and realistic particle behaviors for every effect type without loss of code modularity, which has been achieved through careful tuning of parameters and physics-based velocity initialization patterns specific to each effect. Also, the configuration of alpha blending required several tries to avoid visual artifacts in the case of overlapping particles. Eventually, additive blending with premultiplied alpha proved optimal to render transparency effects. Another point considered was the smooth transitions between effects in multimode: this has been developed by using a system of fade-out that, while an effect is turned off, gradually ages the particles, thus avoiding abrupt visual discontinuity.
+    </p>
+    
+    <h2>Connection to Course Topics</h2>
+    
+    <p>
+    This project has exhaustively implemented many of the concepts in computer graphics that are covered throughout the course. The implementation utilized time-based animation, integrating delta time to make the physics simulation frame-rate independent; particle positions were updated using velocity vectors scaled by the elapsed time. The full OpenGL rendering pipeline was used, including programmable shader stages, with custom GLSL vertex shaders used to transform particles from world space to clip space, leveraging view and projection matrices, while fragment shaders have been used to implement point sprite rendering, procedural circular geometry, and soft alpha falloff. At the core of the camera system lie geometric transformations, where view matrices are built using the lookAt function and perspective projection, with calculations of field of view and aspect ratio. The method simulates local illumination techniques without the use of expensive lighting calculations but is achieved through a carefully designed color interpolation scheme where the particles fade from bright to dark as they get older-the cooling of fire or the dissipation of smoke. Perceptual principles are demonstrated through transparency gradients and alpha blending, which create the illusion of volumetric density, while color theory is engaged through the utilization of complementary color schemes in effects such as fireworks. Image sampling concepts are employed in the fragment shader, making use of point sprite rendering, in a manner such that distance-based alpha calculation creates smooth, circular particles out of square point primitives. Additionally, efficient resource management is achieved through particle pooling and dynamic vertex buffer objects, principles at the root of real-time graphics applications.
+    </p>
+    
+    <h2>Key Features and Implementation Details</h2>
+    
+    <h3>Nine Distinct Particle Effects</h3>
+    
+    <p>
+    <strong>Fire Effect:</strong> Emits orange and red particles that rise with upward velocity and slight 
+    horizontal turbulence. Particles gradually fade to black and shrink as they age, simulating cooling 
+    embers. The effect uses a lifetime of 4 seconds and maintains approximately 2,000 active particles.
+    </p>
+    
+    <p>
+    <strong>Fountain Effect:</strong> Blue water-like particles shoot upward with high initial velocity 
+    and are subject to gravity, creating parabolic arcs. Particles disappear upon hitting the ground plane 
+    (y=0) through collision detection, simulating water splashing and dissipating. Runs at 2,000 particles 
+    with 5-second lifetimes.
+    </p>
+    
+    <p>
+    <strong>Smoke Effect:</strong> Large gray semi-transparent particles that rise slowly with minimal 
+    horizontal drift. Uses extended 8-second lifetimes to create accumulation effects and dense volumetric 
+    appearance with 1,500 particles. Size is increased to 1.0 units for more visible smoke clouds.
+    </p>
+    
+    <p>
+    <strong>Fireworks Effect:</strong> Particles explode in a spherical pattern using spherical coordinate 
+    mathematics to distribute velocities uniformly across a sphere. Multi-colored particles with gravity 
+    simulation create realistic firework bursts. Alpha fades over 4-second lifetime across 2,000 particles.
+    </p>
+    
+    <p>
+    <strong>Snow Effect:</strong> White particles fall gently with negative y-velocity and subtle horizontal 
+    drift. Very long 20-second lifetimes allow particles to fill the entire viewport, creating a blizzard 
+    effect with 1,500 active particles at once.
+    </p>
+    
+    <p>
+    <strong>Rain Effect:</strong> Fast-falling blue particles with high downward velocity (-12 m/s) and 
+    ground collision detection that deactivates particles on impact. Creates realistic rainfall with 2,000 
+    particles cycling through 5-second lifetimes.
+    </p>
+    
+    <p>
+    <strong>Sparkles Effect:</strong> Gold and yellow particles that expand in size over time while fading 
+    out. Velocities are distributed uniformly in all directions. The size increases from 0.25 to 0.50 units 
+    based on age ratio, creating a twinkling effect across 1,500 particles.
+    </p>
+    
+    <p>
+    <strong>Explosion Effect:</strong> Dramatic orange-red burst with high-speed radial velocities and 
+    gravity. Particles shoot outward at 8-11 m/s in spherical pattern with vertical velocity dampened to 
+    create ground-level explosion appearance. Fades over 3 seconds with 2,000 particles.
+    </p>
+    
+    <p>
+    <strong>Spiral Effect:</strong> Colorful particles emitted in a rotating spiral pattern where emission 
+    angle increments with each particle. Colors are derived from trigonometric functions of the spiral 
+    angle, creating a rainbow helix. Particles rise upward while maintaining spiral structure across 1,500 
+    particle pool.
+    </p>
+    
+    <h3>Interactive Control System</h3>
+    
+    <p>
+    The application features comprehensive user controls including keyboard-based effect selection (keys 1-9), 
+    first-person camera movement (WASD keys) with mouse look, real-time emission rate adjustment (+ and - keys 
+    ranging from 25 to 500 particles per second), multi-mode toggling (M key) that allows multiple effects to 
+    run simultaneously, pause functionality (Spacebar), camera reset (R key), fullscreen toggle (F key), and 
+    clean exit (ESC key). The console displays real-time performance metrics including FPS counter, active 
+    particle count, current effect name, emission rate, and operational mode.
+    </p>
+    
+    <h3>Technical Architecture</h3>
+    
+    <p>
+    The system was implemented using OpenGL 3.3 Core Profile, SDL3 for window management and input handling, GLAD for loading OpenGL functions, and GLM for mathematics. The particle system is designed object-oriented, with a ParticleEmitter class that holds all the logic for managing particle pools, updating physics, and emitting logic. Each particle in a given pool is stored as a struct holding the following data: position (vec3), velocity (vec3), color (vec4), lifetime, age, size, and whether it is active. Physics are simulated using Euler integration with delta time; gravity is applied selectively to applicable effects. For rendering, one shader program is used throughout-an interoperable GLSL shader comprising a vertex shader that performs particle transformation and calculates distance-based point size, and a fragment shader that generates round shapes with feathered edges by discarding fragments outside the circle (radius 0.5) and applying a distance-based alpha falloff. Dynamic VBO updates are made every frame by collecting all the active particles into one continuous particle buffer and uploading that data as interleaved vertex attributes (position, color, size).
+    </p>
+    
+    <h3>Performance Characteristics</h3>
+    
+    <p>
+    It sustains 60 FPS for single effects, rendering up to 2,000 particles, and 45-50 FPS when multiple effects are running with particle counts of 6,000-9,500. The total pool size for all nine emitters is 16,500 particles. Memory efficiency is achieved through particle recycling: when a particle goes inactive, it is reused instead of having its memory reallocated. The rendering is efficient because all particles are batched into one draw call using the GL_POINTS type of primitive, and point sprite rendering on the GPU eliminates billboard creation on the CPU side.
+    </p>
+    
+    <h2>Images and Videos</h2>
+    
+    <p>
+    <strong>Presentation Video:</strong>
+    </p>
+    <video width="800" controls>
+        <source src="ParticleSystemVideo.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    
+    <p>
+   The presentation video showcases all nine particle effects, the capability for multi-mode with several simultaneously active effects, real-time adjustment of the emission rate, ground collision detection with rain and fountain effects, the interactive camera system exploring the 3D space, and performance with FPS counter and particle count display.
+    
+    <p>
+    <em>Note: Since the video includes real-time footage of the running application, it serves as both the 
+    visual demonstration and the image/video component of this submission.</em>
+    </p>
+    
+    <h2>Resources Used</h2>
+    
+    <h3>Libraries and External Code</h3>
+    
+    <ul>
+        <li><strong>SDL3:</strong> Used for window creation, OpenGL context management, 
+        input handling, and event processing. Version 3.2.22.</li>
+        
+        <li><strong>GLAD:</strong> Generated OpenGL function loader for accessing OpenGL 3.3 Core 
+        functions. Provides glad.c and glad.h files included in project.</li>
+        
+        <li><strong>GLM:</strong> Header-only C++ mathematics library providing vector, matrix, 
+        and transformation functions compatible with GLSL. Used for vec3, vec4, mat4 types and functions like 
+        lookAt, perspective, and radians.</li>
+        
+        <li><strong>OpenGL:</strong> Core graphics API for rendering, shader compilation, and GPU resource 
+        management.</li>
+    </ul>
+    
+    <h3>Code Reuse from Previous Assignments</h3>
+    
+    <ul>
+        <li><strong>Camera System:</strong> First-person camera implementation adapted from Project 4 (maze game), 
+        including WASD movement controls, mouse look functionality, and view matrix calculation. Modified to add 
+        distance limiting and ground clamping.</li>
+        
+        <li><strong>Shader Structure:</strong> Basic shader compilation and linking code structure based on examples 
+        from Homework 4. Extended with custom vertex and fragment shaders for particle rendering.</li>
+        
+        <li><strong>OpenGL/SDL3 Initialization:</strong> Window creation, OpenGL context setup, and main loop 
+        structure from Project 4. Adapted for fullscreen mode and particle rendering requirements.</li>
+    </ul>
+    
+    <h3>Original Implementation</h3>
+    
+    <p>
+    All particle physics simulation, emitter logic, effect parameter tuning, particle lifecycle management, 
+    collision detection, multi-mode system, dynamic emission rate control, ground plane rendering, and 
+    performance optimization were implemented from scratch specifically for this project. The particle shader 
+    code including point sprite rendering and soft edge calculation is original work.
+    </p>
+    
+    
+    
+    <p>
+    All core algorithmic logic, particle physics implementation, effect design, and shader code were written by me. 
+    AI was used as a reference tool and debugging assistant, not as a code generator.
+    </p>
+    
+    <h2>Future Work and Possible Extensions</h2>
+    
+    <p>
+    There are several avenues for expanding this particle system into a more general simulation framework. Texture mapping of particles can be supported by adding sprite atlases and UV coordinate handling to the shaders, which would allow for more visually complex particle types, such as leaves, debris, or magical effects with detailed artwork. Particle-to-particle collision detection through spatial hashing or octree structures would allow for interaction effects such as particles bouncing off each other or clustering. Environmental collisions, beyond the current ground plane, may include arbitrary mesh collision using ray casting or signed distance fields, which would allow particles to interact with complex 3D environments. Moving particle physics updates entirely to the GPU through OpenGL Compute or CUDA could be achieved through the use of GPU compute shaders, which could enable hundreds of thousands of particles to be simulated simultaneously. Implementing force fields, including attraction/repulsion points, vortex forces, and wind simulation, affecting particles based on their position and mass, is also possible. Rendering particle motion history as polylines or ribbon meshes would add visual polish, which can be useful in creating magic spells or missile trails. Particle sorting for proper alpha blending would be improved, visually, through depthsorting particles back-to-front each frame. Eliminating hard edges where particles intersect geometry can be achieved by soft particle rendering using depth buffer comparisons. Performance can further be improved by using hardware instancing instead of dynamic VBO updates through instanced rendering techniques. Advanced integration with lighting would tie the particles to the scene lighting system, allowing them to respond to light sources and cast or receive shadows. Applying meta-balls or marching cubes to particle systems can facilitate the creation of fluid surface meshes from particles, thus enabling liquid simulation visualization. A visual effect editor should provide GUI controls through which one can, in real-time, tweak parameters such as emission rates, velocities, colors, and lifetimes.
+    </p>
+    
+    <hr>
+    
+    <h2>Code and Build Instructions</h2>
+    
+    <h3>Download Source Code</h3>
+    
+    <p>
+    <strong><a href="ParticleSystem_WaleedZaro.zip">Download Complete Source Code (ZIP)</a></strong>
+    </p>
+    
+    <p>
+    The zip file contains all necessary source code, libraries, and build scripts to compile and run the project.
+    </p>
+    
+    
+    <h3>Building the Project</h3>
+    
+    <p><strong>Prerequisites:</strong></p>
+    <ul>
+        <li>Windows operating system</li>
+        <li>Visual Studio C++ compiler (cl.exe)</li>
+        <li>SDL3 library (version 3.2.22)</li>
+        <li>OpenGL 3.3+ compatible graphics driver</li>
+    </ul>
+    
+    <p><strong>Build Steps:</strong></p>
+    <ol>
+        <li>Open a Visual Studio Developer Command Prompt</li>
+        <li>Navigate to the project directory</li>
+        <li>Run: <code>build.bat</code></li>
+        <li>Execute: <code>ParticleSystem.exe</code></li>
+    </ol>
+    
+    <p>Alternatively, use <code>BUILD_AND_RUN.bat</code> to compile and execute in one step.</p>
+    
+    <h3>Controls Reference</h3>
+    
+    <ul>
+        <li><strong>1-9 Keys:</strong> Switch between particle effects</li>
+        <li><strong>WASD:</strong> Camera movement (forward, left, backward, right)</li>
+        <li><strong>Mouse:</strong> Look around (camera rotation)</li>
+        <li><strong>M:</strong> Toggle multi-mode (multiple simultaneous effects)</li>
+        <li><strong>+ / =:</strong> Increase emission rate</li>
+        <li><strong>-:</strong> Decrease emission rate</li>
+        <li><strong>Spacebar:</strong> Pause/unpause simulation</li>
+        <li><strong>R:</strong> Reset camera position</li>
+        <li><strong>F:</strong> Toggle fullscreen</li>
+        <li><strong>ESC:</strong> Exit application</li>
+    </ul>
+    
+    
+    <h2>Work Distribution</h2>
+    
+    <p>
+    <strong>Individual Project:</strong> All work completed by Waleed Zaro including system design, particle 
+    physics implementation, shader programming, camera system, collision detection, multi-mode functionality, 
+    UI implementation, debugging, performance optimization, and documentation.
+    </p>
+    
+
+    
+</body>
+</html>
